@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIG SMALL AI ANALYZER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090f1d;color:white;font-family:Arial,sans-serif;padding:18px}
+h1{font-size:24px;color:#62e6a0}
+.sub{color:#9aa9bd}
+.card{background:#151f32;border:1px solid #293951;border-radius:14px;padding:16px;margin:14px 0}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{background:#145b3d}
+.small{background:#174b80}
+.group{padding:20px;border-radius:12px;text-align:center}
+.group h2{margin:0;font-size:27px}
+.group p{margin-bottom:0}
+input,button{padding:13px;border:0;border-radius:9px;font-size:16px}
+input{background:#253149;color:white;width:100%;margin:10px 0}
+button{background:#22b875;color:#07150e;font-weight:bold;width:100%}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.num{background:#253149;padding:13px;text-align:center;border-radius:9px}
+.stat{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #293951}
+.history{display:flex;flex-wrap:wrap;gap:8px}
+.item{background:#253149;border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+
+<h1>BIG SMALL AI ANALYZER</h1>
+<p class="sub">Number & Pattern Analysis Dashboard</p>
+
+<div class="groups">
+<div class="group big">
+<h2>BIG</h2><p>5 – 9</p>
+</div>
+<div class="group small">
+<h2>SMALL</h2><p>0 – 4</p>
+</div>
+</div>
+
+<div class="card">
+<h3>ADD NEW RESULT</h3>
+<input id="number" type="number" min="0" max="9" placeholder="Enter number 0-9">
+<button onclick="addResult()">ADD RESULT</button>
+</div>
+
+<div class="card">
+<h3>NUMBER ANALYSIS</h3>
+<div class="numbers" id="numbers"></div>
+</div>
+
+<div class="card">
+<h3>BIG / SMALL STATISTICS</h3>
+<div class="stat"><span>BIG Results</span><b id="bigCount">0</b></div>
+<div class="stat"><span>SMALL Results</span><b id="smallCount">0</b></div>
+<div class="stat"><span>Total Results</span><b id="total">0</b></div>
+</div>
+
+<div class="card">
+<h3>HISTORICAL RESULT HISTORY</h3>
+<div class="history" id="history">No results added yet</div>
+</div>
+
+<div class="card">
+<button onclick="clearHistory()" style="background:#a63d49;color:white">CLEAR HISTORY</button>
+<p class="sub">Statistics are based on manually entered historical results. They do not guarantee future outcomes.</p>
+</div>
+
+<script>
+let results=JSON.parse(localStorage.getItem("results")||"[]");
+
+function addResult(){
+ const input=document.getElementById("number");
+ const n=Number(input.value);
+ if(input.value===""||!Number.isInteger(n)||n<0||n>9){
+ alert("Enter a number between 0 and 9");
+ return;
+ }
+ results.unshift(n);
+ localStorage.setItem("results",JSON.stringify(results));
+ input.value="";
+ render();
+}
+
+function clearHistory(){
+ if(confirm("Delete all saved results?")){
+ results=[];
+ localStorage.removeItem("results");
+ render();
+ }
+}
+
+function render(){
+ let big=results.filter(n=>n>=5).length;
+ let small=results.filter(n=>n<=4).length;
+ document.getElementById("bigCount").textContent=big;
+ document.getElementById("smallCount").textContent=small;
+ document.getElementById("total").textContent=results.length;
+
+ document.getElementById("numbers").innerHTML=
+ Array.from({length:10},(_,n)=>{
+ let count=results.filter(x=>x===n).length;
+ return `<div class="num">${n}<br><small>${count} times</small></div>`;
+ }).join("");
+
+ document.getElementById("history").innerHTML=
+ results.length?results.map((n,i)=>
+ `<div class="item">#${results.length-i} : ${n} (${n>=5?"BIG":"SMALL"})</div>`
+ ).join(""):"No results added yet";
+}
+render();
+</script>
+</body>
+</html>
