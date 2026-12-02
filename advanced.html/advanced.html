@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIG SMALL AI - Advanced Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1b;color:#f1f5f9;font-family:Arial;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{color:#54e5a0;font-size:23px}
+small,.muted{color:#94a3b8}
+.card{background:#131e30;border:1px solid #28364c;border-radius:15px;padding:16px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.panel{padding:18px;border-radius:12px;text-align:center}
+.big{background:#14583b}
+.small{background:#194b7b}
+.panel h2{margin:0;font-size:26px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.num{background:#243249;border-radius:10px;text-align:center;padding:12px 4px}
+.num strong{font-size:22px}
+input{width:100%;padding:14px;border:1px solid #34445e;border-radius:9px;background:#0b1526;color:white;margin:10px 0;font-size:17px}
+button{padding:13px;border:0;border-radius:9px;background:#24bd80;color:#06150e;font-weight:bold;font-size:15px;cursor:pointer}
+.full{width:100%}
+.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #29364b}
+.bar{height:8px;background:#26354b;border-radius:10px;overflow:hidden;margin:8px 0 15px}
+.fill{height:100%;background:#28c88b}
+.history{display:flex;gap:8px;flex-wrap:wrap}
+.item{background:#243249;padding:10px;border-radius:8px}
+.tag{color:#55e6a2}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>BIG SMALL AI</h1>
+<div class="muted">ADVANCED ANALYSIS V2.0</div>
+</div>
+<div class="tag">● SYSTEM ONLINE</div>
+</header>
+
+<div class="grid">
+<div class="panel big"><h2>BIG</h2><p>5 – 9</p></div>
+<div class="panel small"><h2>SMALL</h2><p>0 – 4</p></div>
+</div>
+
+<div class="card">
+<h3>ADD RESULT</h3>
+<input id="result" type="number" min="0" max="9" placeholder="Enter result 0-9">
+<button class="full" onclick="add()">SAVE RESULT</button>
+</div>
+
+<div class="card">
+<h3>NUMBER FREQUENCY (0–9)</h3>
+<div class="numbers" id="numberGrid"></div>
+</div>
+
+<div class="card">
+<h3>BIG / SMALL STATISTICS</h3>
+<div class="stat"><span>BIG Count</span><strong id="bigCount">0</strong></div>
+<div class="bar"><div class="fill" id="bigBar"></div></div>
+<div class="stat"><span>SMALL Count</span><strong id="smallCount">0</strong></div>
+<div class="bar"><div class="fill" id="smallBar"></div></div>
+<div class="stat"><span>Total Results</span><strong id="total">0</strong></div>
+</div>
+
+<div class="card">
+<h3>LAST 10 RESULTS</h3>
+<div class="history" id="lastTen">No data</div>
+</div>
+
+<div class="card">
+<h3>PATTERN ANALYSIS</h3>
+<div class="stat"><span>Latest Category</span><strong id="latest">--</strong></div>
+<div class="stat"><span>Current Streak</span><strong id="streak">--</strong></div>
+<div class="stat"><span>Most Frequent Number</span><strong id="topNumber">--</strong></div>
+<p class="muted">Patterns describe historical data, not guaranteed future results.</p>
+</div>
+
+<div class="card">
+<h3>HISTORY</h3>
+<div class="history" id="history">No results saved</div>
+<br>
+<button class="full" style="background:#a63d49;color:white" onclick="clearData()">CLEAR HISTORY</button>
+</div>
+
+<script>
+let results=[];
+try{
+ results=JSON.parse(localStorage.getItem("advancedResults")||"[]");
+ if(!Array.isArray(results)||!results.every(n=>Number.isInteger(n)&&n>=0&&n<=9))results=[];
+}catch(e){results=[];}
+
+function add(){
+ let field=document.getElementById("result");
+ let value=field.value;
+ let n=Number(value);
+ if(value===""||!Number.isInteger(n)||n<0||n>9){
+ alert("Enter a valid number from 0 to 9");
+ return;
+ }
+ results.unshift(n);
+ localStorage.setItem("advancedResults",JSON.stringify(results));
+ field.value="";
+ render();
+}
+
+function clearData(){
+ if(confirm("Delete all V2 results?")){
+ results=[];
+ localStorage.removeItem("advancedResults");
+ render();
+ }
+}
+
+function render(){
+ let total=results.length;
+ let big=results.filter(n=>n>=5).length;
+ let small=total-big;
+ document.getElementById("total").textContent=total;
+ document.getElementById("bigCount").textContent=big;
+ document.getElementById("smallCount").textContent=small;
+ document.getElementById("bigBar").style.width=(total?big/total*100:0)+"%";
+ document.getElementById("smallBar").style.width=(total?small/total*100:0)+"%";
+
+ let counts=Array(10).fill(0);
+ results.forEach(n=>counts[n]++);
+ document.getElementById("numberGrid").innerHTML=counts.map((c,n)=>
+ `<div class="num"><strong>${n}</strong><br><small>${c} times</small></div>`
+ ).join("");
+
+ document.getElementById("lastTen").innerHTML=results.slice(0,10).map(n=>
+ `<div class="item">${n} · ${n>=5?"BIG":"SMALL"}</div>`
+ ).join("")||"No data";
+
+ let latest=results[0];
+ document.getElementById("latest").textContent=total?(latest>=5?"BIG":"SMALL"):"--";
+
+ let streak=0;
+ if(total){
+ let category=latest>=5;
+ for(let n of results){
+ if((n>=5)===category)streak++;
+ else break;
+ }
+ }
+ document.getElementById("streak").textContent=total?streak+" consecutive":"--";
+
+ let max=Math.max(...counts);
+ document.getElementById("topNumber").textContent=total?
+ counts.map((c,n)=>c===max?n:null).filter(n=>n!==null).join(", ")+" ("+max+")":"--";
+
+ document.getElementById("history").innerHTML=results.map((n,i)=>
+ `<div class="item">#${total-i}: ${n} (${n>=5?"BIG":"SMALL"})</div>`
+ ).join("")||"No results saved";
+}
+render();
+</script>
+</body>
+  </html>
+  
